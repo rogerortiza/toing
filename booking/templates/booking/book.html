@@ -1,0 +1,344 @@
+
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agendar cita | {{ business.name }}</title>
+  <style>
+    :root { color-scheme: light; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #fafafa;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 760px;
+      padding: 24px 16px;
+    }
+    .card {
+      width: 100%;
+      background: #fff;
+      border: 1px solid #e7e7e7;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    .muted { color: #555; font-size: 14px; }
+    label { display: block; font-size: 14px; margin: 12px 0 6px; }
+    select, input[type="date"], input[type="text"], input[type="email"] {
+      width: 100%;
+      max-width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      line-height: 1.2;
+    }
+    button { padding: 10px 12px; border: 1px solid #111; background: #111; color: #fff; border-radius: 10px; font-size: 14px; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-1 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .slots { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .slot {
+      padding: 10px 12px;
+      border: 1px solid #d9d9d9;
+      border-radius: 10px;
+      background: #fff;
+      color: #111; /* important: override the global button text color */
+      text-align: left;
+    }
+    .slot.selected {
+      border-color: #111;
+      background: #f4f4f4;
+    }
+    .actions { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid #e7e7e7; background: #f4f4f4; font-size: 12px; color: #333; }
+    .alert { margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid #e7e7e7; background: #f7f7f7; font-size: 14px; }
+    .alert.error { border-color: #f0caca; background: #fff5f5; }
+    .alert.ok { border-color: #cfe8d1; background: #f4fff5; }
+    .footer { margin-top: 14px; font-size: 12px; color: #666; }
+    @media (max-width: 640px) {
+      .row { grid-template-columns: 1fr; }
+      .slots { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Agendar cita — {{ business.name }}</h1>
+      <div class="muted">
+        <span class="pill">WhatsApp</span>
+        <span class="pill">{{ customer_phone }}</span>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="service">Servicio</label>
+          <select id="service">
+            <option value="">Selecciona un servicio…</option>
+            {% for s in services %}
+              <option value="{{ s.id }}" data-duration="{{ s.duration_minutes }}">{{ s.name }} ({{ s.duration_minutes }} min)</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label for="date">Fecha</label>
+          <input id="date" type="date" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="name">Nombre (opcional)</label>
+          <input id="name" type="text" placeholder="Tu nombre" value="{% if customer and customer.name %}{{ customer.name }}{% endif %}" />
+        </div>
+        <div>
+          <label for="email">Email (opcional)</label>
+          <input id="email" type="email" placeholder="tu@email.com" value="{% if customer and customer.email %}{{ customer.email }}{% endif %}" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btnSlots" type="button" disabled>Ver horarios disponibles</button>
+        <span id="loading" class="muted" style="display:none;">Cargando…</span>
+      </div>
+
+      <div id="slotsWrap" style="display:none;">
+        <div class="alert" style="margin-top: 14px;">
+          Elige un horario disponible.
+        </div>
+        <div id="slots" class="slots"></div>
+        <div class="actions">
+          <button id="btnBook" type="button" disabled>Confirmar cita</button>
+          <span class="muted">Al confirmar, la cita quedará registrada.</span>
+        </div>
+      </div>
+
+      <div id="msg" class="alert" style="display:none;"></div>
+
+      <div class="footer">
+        Si tienes problemas para agendar, vuelve a WhatsApp y solicita un nuevo enlace.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const BUSINESS_ID = {{ business.id }};
+      const CUSTOMER_PHONE = "{{ customer_phone|escapejs }}";
+
+      const elService = document.getElementById('service');
+      const elDate = document.getElementById('date');
+      const elName = document.getElementById('name');
+      const elEmail = document.getElementById('email');
+      const btnSlots = document.getElementById('btnSlots');
+      const btnBook = document.getElementById('btnBook');
+      const elSlotsWrap = document.getElementById('slotsWrap');
+      const elSlots = document.getElementById('slots');
+      const elMsg = document.getElementById('msg');
+      const elLoading = document.getElementById('loading');
+
+      let selectedSlot = null; // {start, end}
+
+      function showMsg(text, type) {
+        elMsg.style.display = 'block';
+        elMsg.textContent = text;
+        elMsg.classList.remove('error', 'ok');
+        if (type) elMsg.classList.add(type);
+      }
+
+      function clearMsg() {
+        elMsg.style.display = 'none';
+        elMsg.textContent = '';
+        elMsg.classList.remove('error', 'ok');
+      }
+
+      function setLoading(isLoading) {
+        elLoading.style.display = isLoading ? 'inline' : 'none';
+        btnSlots.disabled = isLoading || !elService.value || !elDate.value;
+        btnBook.disabled = isLoading || !selectedSlot;
+      }
+
+      function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+        return null;
+      }
+
+      function fmtTime(iso) {
+        const d = new Date(iso);
+        // Use locale time (will reflect browser timezone). For best UX, keep business tz later.
+        return d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function fmtDate(iso) {
+        const d = new Date(iso);
+        return d.toLocaleDateString('es-MX', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+      }
+
+      function enableSlotsButton() {
+        btnSlots.disabled = !elService.value || !elDate.value;
+      }
+
+      async function fetchSlots() {
+        clearMsg();
+        selectedSlot = null;
+        btnBook.disabled = true;
+
+        const serviceId = elService.value;
+        const dateVal = elDate.value;
+        if (!serviceId || !dateVal) return;
+
+        setLoading(true);
+        elSlots.innerHTML = '';
+        elSlotsWrap.style.display = 'none';
+
+        try {
+          const url = new URL('/api/v1/slots/', window.location.origin);
+          url.searchParams.set('business', String(BUSINESS_ID));
+          url.searchParams.set('service', String(serviceId));
+          url.searchParams.set('date', dateVal);
+
+          const res = await fetch(url.toString(), {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+          });
+
+          if (!res.ok) {
+            const t = await res.text();
+            throw new Error(`Error consultando horarios: ${res.status} ${t}`);
+          }
+
+          const data = await res.json();
+          const slots = data.slots || [];
+
+          if (!slots.length) {
+            showMsg('No hay horarios disponibles para esa fecha. Intenta con otra fecha.', 'error');
+            return;
+          }
+
+          elSlotsWrap.style.display = 'block';
+
+          // Render slot buttons
+          slots.forEach((s, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'slot';
+            btn.dataset.start = s.start;
+            btn.dataset.end = s.end;
+            btn.textContent = `${fmtTime(s.start)} — ${fmtTime(s.end)}`;
+
+            btn.addEventListener('click', () => {
+              // Unselect others
+              document.querySelectorAll('.slot').forEach(x => x.classList.remove('selected'));
+              btn.classList.add('selected');
+              selectedSlot = { start: s.start, end: s.end };
+              btnBook.disabled = false;
+              clearMsg();
+            });
+
+            elSlots.appendChild(btn);
+          });
+
+          // Friendly hint
+          const first = slots[0];
+          showMsg(`Horarios disponibles para ${fmtDate(first.start)}. Selecciona uno para confirmar.`, null);
+
+        } catch (err) {
+          showMsg(err.message || 'Ocurrió un error consultando horarios.', 'error');
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      async function bookSelected() {
+        clearMsg();
+        if (!selectedSlot) return;
+
+        const serviceId = elService.value;
+        const payload = {
+          business: BUSINESS_ID,
+          service: Number(serviceId),
+          phone_e164: CUSTOMER_PHONE,
+          name: (elName.value || '').trim(),
+          email: (elEmail.value || '').trim(),
+          start: selectedSlot.start,
+          client_request_id: crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        };
+
+        setLoading(true);
+
+        try {
+          const csrftoken = getCookie('csrftoken');
+          const res = await fetch('/api/v1/appointments/', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              ...(csrftoken ? { 'X-CSRFToken': csrftoken } : {}),
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json().catch(() => ({}));
+
+          if (res.status === 409) {
+            showMsg('Ese horario ya no está disponible. Vuelve a cargar horarios y elige otro.', 'error');
+            return;
+          }
+
+          if (!res.ok) {
+            showMsg(data.detail || 'No se pudo crear la cita. Intenta de nuevo.', 'error');
+            return;
+          }
+
+          // Success
+          const apptStart = data.start || (data.start && data.start.start);
+          const start = (data.start && typeof data.start === 'string') ? data.start : (data.start && data.start.start) || selectedSlot.start;
+          showMsg('¡Listo! Tu cita quedó agendada. Puedes volver a WhatsApp si necesitas cambiarla.', 'ok');
+
+          // Lock UI
+          btnBook.disabled = true;
+          btnSlots.disabled = true;
+          document.querySelectorAll('button.slot').forEach(b => b.disabled = true);
+
+        } catch (err) {
+          showMsg(err.message || 'Ocurrió un error al agendar.', 'error');
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      // Defaults
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      elDate.min = `${yyyy}-${mm}-${dd}`;
+      elDate.value = elDate.min;
+
+      elService.addEventListener('change', enableSlotsButton);
+      elDate.addEventListener('change', enableSlotsButton);
+      btnSlots.addEventListener('click', fetchSlots);
+      btnBook.addEventListener('click', bookSelected);
+
+      enableSlotsButton();
+    })();
+  </script>
+</body>
+</html>

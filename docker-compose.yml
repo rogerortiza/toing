@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: toing_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: toing
+      POSTGRES_USER: toing
+      POSTGRES_PASSWORD: toing
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U toing -d toing"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: toing_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+  web:
+    build:
+      context: .
+    container_name: toing_web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./.env
+    environment:
+      #DJANGO_SETTINGS_MODULE: src.settings  # AJUSTA si usas settings.dev/base
+      DJANGO_DEBUG: "1"
+      DJANGO_SECRET_KEY: "dev-secret-key"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,*"
+      DJANGO_TIME_ZONE: "America/Mexico_City"
+      DATABASE_URL: "postgresql://toing:toing@db:5432/toing"
+      # Opcional si agregas Celery:
+      CELERY_BROKER_URL: "redis://redis:6379/0"
+      CELERY_RESULT_BACKEND: "redis://redis:6379/0"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+
+volumes:
+  pgdata:
+  redisdata:
