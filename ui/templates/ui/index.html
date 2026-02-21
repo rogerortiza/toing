@@ -1,0 +1,271 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toing | Automatiza tus Citas con IA</title>
+    <meta name="description" content="Toing es una plataforma SaaS que automatiza la gestión de citas para pequeños negocios a través de WhatsApp con IA.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'ui/css/styles.css' %}">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <!-- Background Orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo-wordmark">
+                T<div class="logo-o"><i class="ph-bold ph-calendar-check"></i></div>ing
+            </a>
+            <div class="nav-links">
+                <a href="#problema">El Problema</a>
+                <a href="#como-funciona">Cómo Funciona</a>
+                <a href="#diferenciador">IA Integrada</a>
+            </div>
+            <a href="#contacto" class="btn btn-primary nav-btn">Empezar gratis</a>
+            <div class="nav-controls">
+                <button id="theme-toggle" class="icon-btn" aria-label="Cambiar tema">
+                    <i class="ph ph-moon"></i>
+                </button>
+                <button class="menu-toggle" aria-label="Abrir menú">
+                    <i class="ph ph-list"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="container hero-container">
+            <div class="hero-content">
+                <div class="badge fade-up">
+                    <span class="pulse"></span> Nuevo: Chatbot con IA
+                </div>
+                <h1 class="fade-up delay-1">Automatiza tus citas por WhatsApp. <span class="text-gradient">Sin esfuerzo.</span></h1>
+                <p class="hero-subtitle fade-up delay-2">
+                    Toing elimina el caos de gestionar citas a mano. Permite que tus clientes agenden, reprogramen y cancelen 24/7 sin que tengas que intervenir.
+                </p>
+                <div class="hero-actions fade-up delay-3">
+                    <a href="#contacto" class="btn btn-primary btn-large">Prueba Toing hoy</a>
+                    <a href="#como-funciona" class="btn btn-secondary btn-large">
+                        <i class="ph ph-play-circle"></i> Ver cómo funciona
+                    </a>
+                </div>
+                <div class="hero-stats fade-up delay-4">
+                    <div class="stat">
+                        <strong>+0 hrs</strong>
+                        <span>Perdidas en agendar</span>
+                    </div>
+                    <div class="stat">
+                        <strong>100%</strong>
+                        <span>Control centralizado</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual fade-up delay-2">
+                <div class="use-case-tabs">
+                    <button class="use-case-btn active" data-chat="chat-barberia">💇 Barbería</button>
+                    <button class="use-case-btn" data-chat="chat-unas">💅 Uñas y Pestañas</button>
+                </div>
+                <div class="glass-card mockup-card">
+                    <div class="mockup-header">
+                        <div class="mockup-dots"><span></span><span></span><span></span></div>
+                        <div class="mockup-title">Toing Reservas</div>
+                    </div>
+                    <div class="mockup-body" id="chat-barberia">
+                        <div class="chat-bubble received">
+                            ¡Hola! Quiero agendar un corte de cabello para mañana en la tarde.
+                        </div>
+                        <div class="chat-bubble sent ai-bubble">
+                            <i class="ph-fill ph-sparkle"></i>
+                            ¡Claro! Tengo disponibilidad mañana a las 4:00 PM y a las 5:30 PM. ¿Cuál prefieres?
+                        </div>
+                        <div class="chat-bubble received">
+                            A las 4:00 PM por favor.
+                        </div>
+                        <div class="chat-bubble sent success-bubble">
+                            <i class="ph-fill ph-check-circle"></i>
+                            ¡Listo! Tu cita para <strong>Corte de Cabello</strong> está confirmada mañana a las 4:00 PM. Te enviaré un recordatorio.
+                        </div>
+                    </div>
+                    
+                    <div class="mockup-body" id="chat-unas" style="display: none;">
+                        <div class="chat-bubble received">
+                            Hola hermosa, ¿tienes espacio para retoque de acrílico y volumen de pestañas este sábado?
+                        </div>
+                        <div class="chat-bubble sent ai-bubble">
+                            <i class="ph-fill ph-sparkle"></i>
+                            ¡Hola bella! Para este sábado me queda un huequito a las 11:00 AM o a las 3:30 PM. Ambos servicios toman aprox 2 horas. ¿Qué horario te acomoda mejor?
+                        </div>
+                        <div class="chat-bubble received">
+                            A las 11:00 AM me queda perfecto, gracias!
+                        </div>
+                        <div class="chat-bubble sent success-bubble">
+                            <i class="ph-fill ph-check-circle"></i>
+                            ¡Agendada! 💅 Tu <strong>Retoque de Acrílico + Pestañas</strong> está confirmado para el sábado a las 11:00 AM. ¡Te espero!
+                        </div>
+                    </div>
+                </div>
+                <div class="floating-element float-1">
+                    <i class="ph ph-calendar-check"></i>
+                </div>
+                <div class="floating-element float-2">
+                    <i class="ph ph-whatsapp-logo"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Problem Section -->
+    <section id="problema" class="section">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="badge">El Problema</span>
+                <h2 class="fade-up">El caos de gestionar <span class="text-gradient">citas manualmente</span></h2>
+                <p class="fade-up delay-1 text-secondary">Si usas WhatsApp, libretas o Excel para agendar, probablemente sufres de:</p>
+            </div>
+            
+            <div class="grid-3">
+                <div class="glass-card problem-card fade-up delay-2">
+                    <div class="card-icon red-icon"><i class="ph ph-warning"></i></div>
+                    <h3>Doble Agendado</h3>
+                    <p>Horarios ocupados por error y clientes molestos por la confusión.</p>
+                </div>
+                <div class="glass-card problem-card fade-up delay-3">
+                    <div class="card-icon red-icon"><i class="ph ph-clock-user"></i></div>
+                    <h3>Pérdida de Tiempo</h3>
+                    <p>Horas invertidas respondiendo mensajes repetitivos de disponibilidad.</p>
+                </div>
+                <div class="glass-card problem-card fade-up delay-4">
+                    <div class="card-icon red-icon"><i class="ph ph-notebook"></i></div>
+                    <h3>Falta de Control</h3>
+                    <p>Calendario desorganizado y dependiente 100% de que contestes a tiempo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it Works Section -->
+    <section id="como-funciona" class="section bg-dim">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="badge">La Solución</span>
+                <h2 class="fade-up">Pasa del caos al <span class="text-gradient">control total</span></h2>
+                <p class="fade-up delay-1 text-secondary">Toing automatiza todo en simples pasos.</p>
+            </div>
+
+            <div class="steps-container">
+                <div class="step fade-up delay-1">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>El cliente contacta</h3>
+                        <p>Envía un mensaje por WhatsApp a tu negocio.</p>
+                    </div>
+                </div>
+                <div class="step fade-up delay-2">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Toing responde</h3>
+                        <p>Atiende automáticamente ofreciendo disponibilidad.</p>
+                    </div>
+                </div>
+                <div class="step fade-up delay-3">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Reserva Autónoma</h3>
+                        <p>El cliente selecciona su horario ideal de forma segura.</p>
+                    </div>
+                </div>
+                <div class="step fade-up delay-4">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Confirmación y Control</h3>
+                        <p>Se confirma la cita y aparece instantáneamente en tu panel central.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Differentiator Section -->
+    <section id="diferenciador" class="section">
+        <div class="container">
+            <div class="ai-container glass-card fade-up">
+                <div class="ai-content">
+                    <span class="badge ai-badge"><i class="ph-fill ph-sparkle"></i> IA Generativa Integrada</span>
+                    <h2>Agendado natural mediante <span class="text-gradient">Inteligencia Artificial</span></h2>
+                    <p class="text-secondary">A diferencia de otros bots cuadriculados, Toing entiende lo que tu cliente quiere decir. Pueden enviar audios o escribir naturally: <br><em>"Quiero cortarme el pelo el viernes después de que salga del trabajo a las 6"</em>.</p>
+                    <ul class="feature-list mt-4">
+                        <li><i class="ph-fill ph-check-circle text-primary"></i> Comprensión de lenguaje natural</li>
+                        <li><i class="ph-fill ph-check-circle text-primary"></i> Respuestas amigables y personalizadas</li>
+                        <li><i class="ph-fill ph-check-circle text-primary"></i> Detecta intenciones de reagendar o cancelar</li>
+                    </ul>
+                </div>
+                <div class="ai-image">
+                    <div class="glow-ring">
+                        <i class="ph ph-robot icon-large text-gradient"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section id="contacto" class="section text-center cta-section">
+        <div class="container">
+            <h2 class="fade-up">¿Listo para liberar tu <span class="text-gradient">tiempo</span>?</h2>
+            <p class="fade-up delay-1 text-secondary cta-subtitle">Únete a cientos de negocios que ya no se preocupan por agendar citas. Empieza a usar Toing hoy mismo.</p>
+            <div class="fade-up delay-2">
+                <a href="#" class="btn btn-primary btn-large">Crear cuenta gratis</a>
+                <p class="mt-4 text-secondary text-sm">Prueba de 14 días. Sin tarjeta de crédito.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <a href="#" class="logo-wordmark">
+                    T<div class="logo-o"><i class="ph-bold ph-calendar-check"></i></div>ing
+                </a>
+                <p class="text-secondary mt-4">Automatización inteligente de citas por WhatsApp para negocios modernos.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Producto</h4>
+                <a href="#como-funciona">Características</a>
+                <a href="#diferenciador">IA Integrada</a>
+                <a href="#">Precios</a>
+            </div>
+            <div class="footer-links">
+                <h4>Empresa</h4>
+                <a href="#">Sobre Nosotros</a>
+                <a href="#">Blog</a>
+                <a href="#">Contacto</a>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <a href="#">Términos de servicio</a>
+                <a href="#">Privacidad</a>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p class="text-secondary text-center">© 2026 Toing. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{% static 'ui/js/script.js' %}"></script>
+</body>
+</html>
